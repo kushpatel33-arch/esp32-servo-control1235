@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>ESP32 Servo Control</title>
+
+  <style>
+
+    body{
+      font-family:Arial;
+      text-align:center;
+      margin-top:40px;
+    }
+
+    input{
+      width:300px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>ESP32 Servo Controller</h1>
+
+<button onclick="connectBluetooth()">
+Connect Bluetooth
+</button>
+
+<br><br>
+
+Servo 1
+<br>
+<input type="range" min="0" max="180"
+value="90" id="s1">
+
+<br><br>
+
+Servo 2
+<br>
+<input type="range" min="0" max="180"
+value="90" id="s2">
+
+<br><br>
+
+Servo 3
+<br>
+<input type="range" min="0" max="180"
+value="90" id="s3">
+
+<script>
+
+let characteristic;
+
+async function connectBluetooth(){
+
+  try{
+
+    const device =
+    await navigator.bluetooth.requestDevice({
+
+      acceptAllDevices:true,
+
+      optionalServices:[
+      '12345678-1234-1234-1234-123456789abc']
+
+    });
+
+    const server =
+    await device.gatt.connect();
+
+    const service =
+    await server.getPrimaryService(
+    '12345678-1234-1234-1234-123456789abc');
+
+    characteristic =
+    await service.getCharacteristic(
+    'abcd1234-5678-1234-5678-abcdef123456');
+
+    alert("Connected!");
+
+  }
+
+  catch(error){
+
+    alert(error);
+
+  }
+}
+
+async function sendData(){
+
+  if(!characteristic) return;
+
+  let data =
+    s1.value + "," +
+    s2.value + "," +
+    s3.value;
+
+  let encoder = new TextEncoder();
+
+  await characteristic.writeValue(
+    encoder.encode(data)
+  );
+}
+
+document.querySelectorAll("input")
+.forEach(slider => {
+
+  slider.addEventListener(
+  "input",
+  sendData);
+
+});
+
+</script>
+
+</body>
+</html>
